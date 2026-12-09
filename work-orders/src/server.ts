@@ -5,8 +5,12 @@ import { connect } from './db.ts';
 
 try {
   await connect(config.MONGO_URI);
-  const server = app.listen(config.PORT, '127.0.0.1', () => {
-    console.log('Listening on http://127.0.0.1:' + config.PORT);
+  const host = process.env.RENDER === 'true'
+  ? '0.0.0.0'
+  : '127.0.0.1';
+
+  const server = app.listen(config.PORT, host, () => {
+    console.log(`Server running on ${host}:${config.PORT}`);
   });
   const shutdown = () => server.close(() => void mongoose.disconnect());
   process.once('SIGINT', shutdown);
