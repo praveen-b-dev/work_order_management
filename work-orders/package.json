@@ -1,0 +1,38 @@
+{
+  "name": "work-orders-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node setup.mjs",
+    "dev": "node --env-file=.env --watch src/server.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "test": "node --test test/*.test.ts",
+    "role": "node --env-file=.env src/role.ts",
+    "demo": "node scripts/demo.ts",
+    "check": "tsc -p tsconfig.check.json"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.19.4",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server-core": "^12.0.0",
+    "supertest": "^7.3.2",
+    "typescript": "5.9"
+  }
+}
