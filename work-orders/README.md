@@ -4,7 +4,7 @@ A maintenance team uses this REST API to report a problem, assign a technician, 
 
 **Node.js 24 · TypeScript · Express 5 · MongoDB Atlas · Mongoose · Zod · Render**
 
-[Quick start](#quick-start) · [Permissions](#permissions) · [API reference](#api-reference) · [Postman](#postman) · [Local setup](#local-setup) · [Render deployment](#render-deployment) · [Design and tests](#design-and-tests)
+[Quick start](#quick-start) · [Permissions](#permissions) · [Role assignment](#role-assignment) · [API reference](#api-reference) · [Postman](#postman) · [Local setup](#local-setup) · [Render deployment](#render-deployment) · [Design and tests](#design-and-tests)
 
 ## Quick start
 
@@ -34,7 +34,7 @@ curl -i "https://work-order-management-api.onrender.com/api/work-orders"
 
 Expect **401** and `{"error":"Missing or invalid token"}`. This confirms that the request reached authentication middleware. The root path `/` returns **404**. On a free Render instance, the first request after an idle period may take about a minute.
 
-For a full hosted review, request temporary Admin and Technician accounts from the service owner. A new public account starts as a Technician and sees an empty list until assigned work. The local demo exercises both roles without any shared credentials.
+For a hosted review, use the Admin, Manager and Technician accounts listed in [Role assignment](#role-assignment) to log in and obtain an access token. A new public account starts as a Technician and sees an empty list until assigned work. The local demo exercises role permissions without requiring shared hosted credentials.
 
 ## Permissions
 
@@ -59,6 +59,52 @@ flowchart LR
 ```
 
 Creating an order with an assignee starts it at **Assigned**. For an existing **Open** order, assignment happens through PUT. PATCH advances one step from **Assigned** onward. Skipping, repeating or reversing a step returns **409**.
+
+## Role assignment
+
+Role assignment differs between local development and the hosted service.
+
+### Local service
+
+For local development, register the accounts first, then use the role-assignment command from the project root. Replace the example emails with the exact email addresses you registered.
+
+```sh
+npm run role -- admin@example.com Admin
+npm run role -- manager@example.com Manager
+npm run dev
+```
+
+Keep using this command whenever you need to promote or change a locally registered account's role. The Technician role is the default for newly registered accounts, so no promotion command is needed for technicians. Run the role command against the intended local database. The command blocks promotion while an account has unfinished or unclosed assignments.
+
+### Hosted service
+
+For now, use the following shared review accounts to log in to the hosted API and obtain an access token.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@workorder.com` | `WorkOrder@2026!` |
+| Manager | `manager@workorder.com` | `WorkOrder@2026!` |
+| Technician | `technician@workorder.com` | `WorkOrder@2026!` |
+
+Send a login request for the account whose role you want to test:
+
+```http
+POST https://work-order-management-api.onrender.com/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@workorder.com",
+  "password": "WorkOrder@2026!"
+}
+```
+
+The response includes an `accessToken`, the user's `id` and `role`. Copy the `accessToken` and send it on protected work-order requests using:
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+Repeat the login request with the Manager or Technician email to obtain a token for that role. Keep each role's token separate. These are shared temporary review credentials; replace the password and use individual accounts before production use. Do not commit production credentials or token values to the repository.
 
 ## API reference
 
@@ -312,7 +358,7 @@ Start with `npm run dev`. For a compiled build, run `npm run build` followed by 
 
 ### Provision roles
 
-Register separate accounts you control. Verify the identities before granting privileges. Stop the development server, then run the role command from a trusted terminal pointed at the intended database.
+See [Role assignment](#role-assignment) for the local role-assignment commands. Register separate accounts you control and verify the identities before granting privileges. Stop the development server, then run the role command from a trusted terminal pointed at the intended database.
 
 ```sh
 npm run role -- admin@example.com Admin
